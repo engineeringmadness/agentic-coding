@@ -50,8 +50,6 @@ $HerdrModRepo = 'https://github.com/engineeringmadness/commandcode-herdr-desktop
 $HerdrModDir  = Join-Path $HOME '.commandcode-herdr-desktop-mod'
 
 $PiExtensions = @(
-    'npm:pi-goal-x'
-    'npm:pi-subagents'
     'npm:pi-web-access'
     'npm:pi-cwd-guard'
     'npm:@luxass/pi-whimsical'

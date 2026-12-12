@@ -14,7 +14,7 @@ A great extensible feature packed harness that comes with its own generous codin
 
 A minimalist harness that yields control to its user, highly extensible and fast.
 
-Pi ships with a curated extensions bundle: `pi-goal-x`, `pi-subagents`, `pi-web-access`, `pi-cwd-guard`, `@luxass/pi-whimsical`, `pi-deepseek-cache`, `pi-plan`, `@tintinweb/pi-tasks`, `pi-tps-status`, `pi-ask-user-question`.
+Pi ships with a curated extensions bundle: `pi-web-access`, `pi-cwd-guard`, `@luxass/pi-whimsical`, `pi-deepseek-cache`, `pi-plan`, `@tintinweb/pi-tasks`, `pi-tps-status`, `pi-ask-user-question`.
 
 ### Tooling
 

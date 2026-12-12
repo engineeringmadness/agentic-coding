@@ -44,8 +44,6 @@ HERDR_MOD_REPO='https://github.com/engineeringmadness/commandcode-herdr-desktop-
 HERDR_MOD_DIR="$HOME/.commandcode-herdr-desktop-mod"
 
 PI_EXTENSIONS=(
-    'npm:pi-goal-x'
-    'npm:pi-subagents'
     'npm:pi-web-access'
     'npm:pi-cwd-guard'
     'npm:@luxass/pi-whimsical'
