@@ -14,11 +14,14 @@ A great extensible feature packed harness that comes with its own generous codin
 
 A minimalist harness that yields control to its user, highly extensible and fast.
 
+Pi ships with a curated extensions bundle: `pi-web-access`, `pi-cwd-guard`, `@luxass/pi-whimsical`, `pi-deepseek-cache`, `pi-plan`, `@tintinweb/pi-tasks`, `pi-tps-status`, `pi-ask-user-question`.
+
 ### Tooling
 
 - **GitHub CLI** - Repo operations, PRs, Issue management. Stacked PR support reduces cognitive load on human code reviewer.
 - **Agent-browser** - Test UI changes E2E using a headless chrome browser. Much more token efficient compared to Playwright / Selenium.
 - **Agentmail** - Mailbox for agents accessible via a CLI, giving each agent its own inbox and address.
+- **Graphify** - Builds an interactive knowledge graph of the codebase (code, docs, PDFs) that agents query instead of grepping, installed via pipx.
 
 ### Agent Skills
 
@@ -35,16 +38,16 @@ Installed globally for all agents (`-a universal --copy`):
 
 ### Windows (PowerShell 7)
 
-Native install of Pi, Command Code, Herdr, the extensions, Agent Browser, Agentmail, the gh-stack extension, and global skills.
-Assumes that NodeJS 24 & Git is pre-installed on the system
+Native install of Pi, Command Code, Herdr, the extensions, Agent Browser, Agentmail, Graphify, the gh-stack extension, and global skills.
+Assumes that NodeJS 24, Git & Python 3.11+ is pre-installed on the system
 ```powershell
 pwsh -NoProfile -Command "irm https://raw.githubusercontent.com/engineeringmadness/agentic-coding/master/coding-agent/setup-windows.ps1 | iex"
 ```
 
 ### Linux (Bash)
 
-Native install of Pi, Command Code, Herdr, the extensions, Agent Browser, Agentmail, the gh-stack extension, and global skills.
-Assumes that NodeJS 24 & Git is pre-installed on the system
+Native install of Pi, Command Code, Herdr, the extensions, Agent Browser, Agentmail, Graphify, the gh-stack extension, and global skills.
+Assumes that NodeJS 24, Git & Python 3.11+ is pre-installed on the system
 ```bash
 curl -fsSL https://raw.githubusercontent.com/engineeringmadness/agentic-coding/master/coding-agent/setup-linux.sh | bash
 ```

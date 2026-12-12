@@ -5,13 +5,16 @@
 #
 # Installs, as individually chosen components: Herdr Desktop, GitHub CLI
 # (plus the gh-stack extension), Agent Browser (headless Chrome),
-# Agentmail CLI, Command Code, Pi, the curated Pi extensions, and the
-# global agent skills (installed as a single bundle).
+# Agentmail CLI, Command Code, Pi, the curated Pi extensions, Graphify
+# (interactive code graph), and the global agent skills (installed as a
+# single bundle).
 #
 # Each component is prompted for in turn; confirming installs it
 # immediately before moving on to the next component.
 #
 # Prerequisites on PATH: git, node, npm.
+# Graphify additionally needs Python 3.11+ (python3) with pip; pipx is
+# installed with pip when available and the distro's pipx package otherwise.
 # Run from a normal (non-root) shell.
 #
 # Example:
@@ -21,7 +24,7 @@
 # setups, preset any of these (y/yes or n/no):
 #   INSTALL_HERDR=1|0  INSTALL_GH=1|0  INSTALL_AGENT_BROWSER=1|0
 #   INSTALL_AGENTMAIL=1|0  INSTALL_COMMAND_CODE=1|0  INSTALL_PI=1|0
-#   INSTALL_PI_EXTENSIONS=1|0  INSTALL_SKILLS=1|0
+#   INSTALL_PI_EXTENSIONS=1|0  INSTALL_GRAPHIFY=1|0  INSTALL_SKILLS=1|0
 # Defaults (yes) apply when a variable is unset, including on a piped stdin.
 #
 
@@ -41,8 +44,6 @@ HERDR_MOD_REPO='https://github.com/engineeringmadness/commandcode-herdr-desktop-
 HERDR_MOD_DIR="$HOME/.commandcode-herdr-desktop-mod"
 
 PI_EXTENSIONS=(
-    'npm:pi-goal-x'
-    'npm:pi-subagents'
     'npm:pi-web-access'
     'npm:pi-cwd-guard'
     'npm:@luxass/pi-whimsical'
@@ -240,6 +241,78 @@ install_herdr_mod() {
     run 'command-code mods list' command-code mods list
 }
 
+get_python311() {
+    local candidate ver major_minor=''
+    for candidate in python3 python3.14 python3.13 python3.12 python3.11 python; do
+        command -v "$candidate" >/dev/null 2>&1 || continue
+        ver="$("$candidate" -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")' 2>/dev/null)" || continue
+        [ -n "$ver" ] || continue
+        major_minor="${ver#*.}"
+        [ "$major_minor" -ge 11 ] 2>/dev/null || continue
+        printf '%s' "$candidate"
+        return 0
+    done
+    return 1
+}
+
+add_to_path() {
+    local dir="$1"
+    [ -n "$dir" ] || return 0
+    case ":$PATH:" in
+        *":$dir:"*) ;;
+        *) export PATH="$dir:$PATH" ;;
+    esac
+}
+
+# Graphify: pipx (via pip or distro package) -> graphifyy (via pipx) ->
+# register the skill. All three steps run without confirmation prompts.
+install_graphify() {
+    local py
+    py="$(get_python311)" || {
+        printf "Error: Python 3.11+ (python3) was not found on PATH. Graphify needs it to install pipx.\n" >&2
+        print_install_hint python3
+        exit 1
+    }
+
+    if ! command -v pipx >/dev/null 2>&1; then
+        if "$py" -m pip --version >/dev/null 2>&1; then
+            run "$py -m pip install --user --upgrade pipx" "$py" -m pip install --user --upgrade pipx
+            # pip --user writes the pipx entrypoint into the user scripts dir,
+            # which may not be on PATH yet in this shell.
+            local scripts_dir
+            scripts_dir="$("$py" -c 'import sysconfig; print(sysconfig.get_path("scripts"))' 2>/dev/null || true)"
+            add_to_path "$scripts_dir"
+            if ! command -v pipx >/dev/null 2>&1; then
+                printf 'Error: pipx was installed but is not callable. Open a new terminal and re-run.\n' >&2
+                exit 1
+            fi
+        elif [ "$(uname -s)" = 'Darwin' ]; then
+            run 'brew install pipx' brew install pipx
+        elif command -v apt-get >/dev/null 2>&1; then
+            local sudo=''
+            [ "$(id -u)" -ne 0 ] && sudo='sudo'
+            run 'apt-get install pipx' $sudo apt-get install -y --no-install-recommends pipx
+        elif command -v dnf >/dev/null 2>&1; then
+            local sudo=''
+            [ "$(id -u)" -ne 0 ] && sudo='sudo'
+            run 'dnf install pipx' $sudo dnf install -y pipx
+        elif command -v pacman >/dev/null 2>&1; then
+            local sudo=''
+            [ "$(id -u)" -ne 0 ] && sudo='sudo'
+            run 'pacman install pipx' $sudo pacman -S --noconfirm pipx
+        else
+            printf "Error: pipx is not installed and pip is unavailable for %s. Install Python 3.11+ with pip, then re-run.\n" "$py" >&2
+            exit 1
+        fi
+    fi
+
+    run 'pipx ensurepath' pipx ensurepath
+    run 'pipx install graphifyy' pipx install graphifyy
+    add_to_path "$HOME/.local/bin"
+    assert_command graphify
+    run 'graphify install --platform agents' graphify install --platform agents
+}
+
 configure_pi() {
     mkdir -p "$PI_AGENT_DIR"
     if [ ! -f "$PI_SETTINGS" ]; then
@@ -275,6 +348,7 @@ INSTALL_AGENTMAIL=''
 INSTALL_COMMAND_CODE=''
 INSTALL_PI=''
 INSTALL_PI_EXTENSIONS=''
+INSTALL_GRAPHIFY=''
 INSTALL_SKILLS=''
 
 # --- 1. Herdr Desktop -----------------------------------------------------
@@ -372,7 +446,17 @@ else
     skipped 'Pi extensions (Pi not installed)'
 fi
 
-# --- 8. Agent skills (single bundle) --------------------------------------
+# --- 8. Graphify ----------------------------------------------------------
+
+step 'Graphify'
+ask_yes_no INSTALL_GRAPHIFY 'Install Graphify (interactive code graph)?' y
+if [ "$INSTALL_GRAPHIFY" = 'y' ]; then
+    install_graphify
+else
+    skipped 'Graphify'
+fi
+
+# --- 9. Agent skills (single bundle) --------------------------------------
 
 step 'Agent skills'
 ask_yes_no INSTALL_SKILLS 'Install the global agent skills bundle?' y
