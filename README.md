@@ -14,6 +14,8 @@ A great extensible feature packed harness that comes with its own generous codin
 
 A minimalist harness that yields control to its user, highly extensible and fast.
 
+Pi ships with a curated extensions bundle: `pi-goal-x`, `pi-subagents`, `pi-web-access`, `pi-cwd-guard`, `@luxass/pi-whimsical`, `pi-deepseek-cache`, `pi-plan`, `@tintinweb/pi-tasks`, `pi-tps-status`, `pi-ask-user-question`.
+
 ### Tooling
 
 - **GitHub CLI** - Repo operations, PRs, Issue management. Stacked PR support reduces cognitive load on human code reviewer.
