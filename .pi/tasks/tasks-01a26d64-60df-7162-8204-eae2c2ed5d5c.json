@@ -1,0 +1,19 @@
+{
+  "nextId": 2,
+  "tasks": [
+    {
+      "id": "1",
+      "subject": "Fresh-context subagent recheck of project purpose",
+      "description": "Spawn a subagent with fresh context (no parent conversation) to independently inspect C:/Users/karan/Projects/software-factory and explain what the project does. Compare its findings against the parent's prior answer and report corrections/additions. Read-only: do not edit files.",
+      "status": "in_progress",
+      "activeForm": "Running fresh-context subagent recheck",
+      "metadata": {
+        "agentType": "general-purpose"
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1797131784072,
+      "updatedAt": 1797131786560
+    }
+  ]
+}

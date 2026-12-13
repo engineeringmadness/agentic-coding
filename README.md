@@ -6,15 +6,15 @@
 
 Herdr's new [Desktop app](https://herdr.dev/) is honestly beautiful and helps manage multiple parallel agents seamlessly.
 
-### Primary Harness - CommandCode
+### Secondary Harness - CommandCode
 
-A great extensible feature packed harness that comes with its own generous coding subscription plan.
+A great extensible feature packed harness that comes with its own generous 1 dollar coding subscription plan.
 
-### Secondary Harness - Pi
+### Primary Harness - Pi
 
 A minimalist harness that yields control to its user, highly extensible and fast.
 
-Pi ships with a curated extensions bundle: `pi-web-access`, `pi-cwd-guard`, `@luxass/pi-whimsical`, `pi-plan`, `@tintinweb/pi-tasks`, `pi-tps-status`, `pi-ask-user-question`. Its AI traffic routes through **9Router**, a local AI gateway installed globally (`npm install -g 9router`).
+Pi ships with a curated extensions bundle: `pi-web-access`, `pi-cwd-guard`, `@luxass/pi-whimsical`, `pi-plan`, `@tintinweb/pi-tasks`, `pi-tps-status`, `pi-ask-user-question`, `pi-subagents`, `pi-goal-x`. Its AI traffic routes through **9Router**, a local AI gateway installed globally (`npm install -g 9router`).
 
 ### Tooling
 
@@ -39,16 +39,16 @@ Installed globally for all agents (`-a universal --copy`):
 
 ### Windows (PowerShell 7)
 
-Native install of Pi, Command Code, Herdr, the Pi extensions, 9Router, Agent Browser, Agentmail, Graphify, the gh-stack extension, and global skills.
 Assumes that NodeJS 24, Git & Python 3.11+ is pre-installed on the system
+
 ```powershell
 pwsh -NoProfile -Command "irm https://raw.githubusercontent.com/engineeringmadness/agentic-coding/master/coding-agent/setup-windows.ps1 | iex"
 ```
 
 ### Linux (Bash)
 
-Native install of Pi, Command Code, Herdr, the Pi extensions, 9Router, Agent Browser, Agentmail, Graphify, the gh-stack extension, and global skills.
 Assumes that NodeJS 24, Git & Python 3.11+ is pre-installed on the system
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/engineeringmadness/agentic-coding/master/coding-agent/setup-linux.sh | bash
 ```

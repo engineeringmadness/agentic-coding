@@ -15,8 +15,6 @@
     immediately before moving on to the next component.
 
     Prerequisites that must already be on PATH: git, node, npm, winget.
-    Graphify additionally needs Python 3.11+ with pip (installs pipx via
-    pip, then graphifyy via pipx).
     Run from a normal (non-admin) PowerShell 7 shell.
 
 .EXAMPLE
@@ -51,6 +49,8 @@ $HerdrModRepo = 'https://github.com/engineeringmadness/commandcode-herdr-desktop
 $HerdrModDir  = Join-Path $HOME '.commandcode-herdr-desktop-mod'
 
 $PiExtensions = @(
+    'npm:pi-goal-x'
+    'npm:pi-subagents'
     'npm:pi-web-access'
     'npm:pi-cwd-guard'
     'npm:@luxass/pi-whimsical'
@@ -161,47 +161,6 @@ function Write-Skipped {
     param([string]$Message)
     Write-Host ''
     Write-Host "    Skipping $Message" -ForegroundColor Yellow
-}
-
-function Add-ToSessionPath {
-    param([string]$Directory)
-    if (-not $Directory) { return }
-    if (($env:PATH -split ';') -notcontains $Directory) {
-        $env:PATH = "$Directory;$env:PATH"
-    }
-}
-
-# Graphify: pipx (via pip) -> graphifyy (via pipx) -> register skill.
-# All three steps run without confirmation prompts.
-function Install-Graphify {
-    $pythonLauncher = $null
-    foreach ($candidate in @('py', 'python', 'python3')) {
-        if (-not (Get-Command $candidate -ErrorAction SilentlyContinue)) { continue }
-        & $candidate -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" 2>$null
-        if ($LASTEXITCODE -ne 0) { continue }
-        & $candidate -m pip --version 2>$null | Out-Null
-        if ($LASTEXITCODE -ne 0) { continue }
-        $pythonLauncher = $candidate
-        break
-    }
-    if (-not $pythonLauncher) {
-        throw "Python 3.11+ with pip was not found on PATH. Graphify needs it to install pipx. Install Python from https://www.python.org/downloads/ (tick 'Add python.exe to PATH'), then re-run."
-    }
-    Invoke-CLI "$pythonLauncher -m pip install --user --upgrade pipx" {
-        & $pythonLauncher -m pip install --user --upgrade pipx
-        if ($LASTEXITCODE -ne 0) { throw "pip install pipx failed (exit $LASTEXITCODE)" }
-    }
-    $pipxScriptsDir = & $pythonLauncher -c "import sysconfig; print(sysconfig.get_path('scripts'))"
-    if ($pipxScriptsDir) { Add-ToSessionPath $pipxScriptsDir.Trim() }
-    if (-not (Get-Command pipx -ErrorAction SilentlyContinue)) {
-        throw "pipx was installed but is not callable. Open a new terminal and re-run, or check that $pipxScriptsDir is on PATH."
-    }
-    Invoke-CLI 'pipx ensurepath' { pipx ensurepath }
-    Invoke-CLI 'pipx install graphifyy' { pipx install graphifyy }
-    Add-ToSessionPath (Join-Path $HOME '.local\bin')
-    Update-SessionPath
-    Assert-Command -Name 'graphify' -WingetId 'pipx install graphifyy'
-    Invoke-CLI 'graphify install --platform agents' { graphify install --platform agents }
 }
 
 # --- Prerequisites --------------------------------------------------------
@@ -360,6 +319,7 @@ else {
     Write-Skipped 'Pi extensions (Pi not installed)'
 }
 
+<<<<<<< HEAD
 # --- 8. 9Router (local AI gateway for Pi) ----------------------------------
 
 Write-Step '9Router'
@@ -386,6 +346,9 @@ else {
 }
 
 # --- 10. Agent skills (single bundle) -------------------------------------
+=======
+# --- 8. Agent skills (single bundle) --------------------------------------
+>>>>>>> parent of 96f6a64 (Merge pull request #9 from engineeringmadness/feature/graphify-component)
 
 Write-Step 'Agent skills'
 $InstallSkills = Ask-YesNo -VariableName 'INSTALL_SKILLS' -Prompt 'Install the global agent skills bundle?' -Default 'y'

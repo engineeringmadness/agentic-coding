@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "powershell",
+      "Shell(C:\\Program Files\\Git\\bin\\sh.exe:*)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}
