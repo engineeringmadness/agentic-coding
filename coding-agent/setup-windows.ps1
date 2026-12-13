@@ -7,9 +7,9 @@
 .DESCRIPTION
     Installs, as individually chosen components: Herdr Desktop, GitHub CLI
     (plus the gh-stack extension), Agent Browser (headless Chrome),
-    Agentmail CLI, Command Code, Pi, the curated Pi extensions, Graphify
-    (interactive code graph), and the global agent skills (installed as a
-    single bundle).
+    Agentmail CLI, Command Code, Pi, the curated Pi extensions, 9Router
+    (local AI gateway for Pi), Graphify (interactive code graph), and the
+    global agent skills (installed as a single bundle).
 
     Each component is prompted for in turn; confirming installs it
     immediately before moving on to the next component.
@@ -27,7 +27,8 @@
     setups, preset any of these (y/yes or n/no):
       $env:INSTALL_HERDR, $env:INSTALL_GH, $env:INSTALL_AGENT_BROWSER,
       $env:INSTALL_AGENTMAIL, $env:INSTALL_COMMAND_CODE, $env:INSTALL_PI,
-      $env:INSTALL_PI_EXTENSIONS, $env:INSTALL_GRAPHIFY, $env:INSTALL_SKILLS
+      $env:INSTALL_PI_EXTENSIONS, $env:INSTALL_9ROUTER, $env:INSTALL_GRAPHIFY,
+      $env:INSTALL_SKILLS
     Defaults (yes) apply when a variable is unset, including on a piped stdin.
 #>
 
@@ -53,7 +54,6 @@ $PiExtensions = @(
     'npm:pi-web-access'
     'npm:pi-cwd-guard'
     'npm:@luxass/pi-whimsical'
-    'npm:pi-deepseek-cache'
     'npm:pi-plan'
     'npm:@tintinweb/pi-tasks'
     'npm:pi-tps-status'
@@ -360,7 +360,21 @@ else {
     Write-Skipped 'Pi extensions (Pi not installed)'
 }
 
-# --- 8. Graphify ----------------------------------------------------------
+# --- 8. 9Router (local AI gateway for Pi) ----------------------------------
+
+Write-Step '9Router'
+$Install9Router = Ask-YesNo -VariableName 'INSTALL_9ROUTER' -Prompt 'Install 9Router (local AI gateway for Pi)?' -Default 'y'
+if ($Install9Router -eq 'y') {
+    Invoke-CLI 'npm install -g 9router' {
+        npm install -g --no-audit --no-fund 9router
+    }
+    Add-NpmGlobalToPath
+}
+else {
+    Write-Skipped '9Router'
+}
+
+# --- 9. Graphify ----------------------------------------------------------
 
 Write-Step 'Graphify'
 $InstallGraphify = Ask-YesNo -VariableName 'INSTALL_GRAPHIFY' -Prompt 'Install Graphify (interactive code graph)?' -Default 'y'
@@ -371,7 +385,7 @@ else {
     Write-Skipped 'Graphify'
 }
 
-# --- 9. Agent skills (single bundle) --------------------------------------
+# --- 10. Agent skills (single bundle) -------------------------------------
 
 Write-Step 'Agent skills'
 $InstallSkills = Ask-YesNo -VariableName 'INSTALL_SKILLS' -Prompt 'Install the global agent skills bundle?' -Default 'y'
