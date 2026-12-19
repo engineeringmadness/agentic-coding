@@ -20,7 +20,6 @@ Pi ships with a curated extensions bundle: `pi-web-access`, `pi-cwd-guard`, `@lu
 
 - **GitHub CLI** - Repo operations, PRs, Issue management. Stacked PR support reduces cognitive load on human code reviewer.
 - **Agent-browser** - Test UI changes E2E using a headless chrome browser. Much more token efficient compared to Playwright / Selenium.
-- **Agentmail** - Mailbox for agents accessible via a CLI, giving each agent its own inbox and address.
 - **Graphify** - Builds an interactive knowledge graph of the codebase (code, docs, PDFs) that agents query instead of grepping, installed via pipx.
 - **9Router** - Local AI gateway for Pi (`npm install -g 9router`), a component in both setup scripts.
 
@@ -35,7 +34,6 @@ Installed globally for all agents (`-a universal --copy`):
 5. `agent-browser` - [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)
 6. `shadcn` - [shadcn-ui/ui](https://github.com/shadcn-ui/ui)
 7. `supabase` - [supabase/agent-skills](https://github.com/supabase/agent-skills)
-8. `agentmail-cli` - [agentmail-to/agentmail-skills](https://github.com/agentmail-to/agentmail-skills)
 
 ### Windows (PowerShell 7)
 
