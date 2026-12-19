@@ -7,7 +7,7 @@
 .DESCRIPTION
     Installs, as individually chosen components: Herdr Desktop, GitHub CLI
     (plus the gh-stack extension), Agent Browser (headless Chrome),
-    Agentmail CLI, Command Code, Pi, the curated Pi extensions, 9Router
+    Command Code, Pi, the curated Pi extensions, 9Router
     (local AI gateway for Pi), Graphify (interactive code graph), and the
     global agent skills (installed as a single bundle).
 
@@ -15,6 +15,8 @@
     immediately before moving on to the next component.
 
     Prerequisites that must already be on PATH: git, node, npm, winget.
+    Graphify additionally needs Python 3.11+ with pip (installs pipx via
+    pip, then graphifyy via pipx).
     Run from a normal (non-admin) PowerShell 7 shell.
 
 .EXAMPLE
@@ -24,7 +26,7 @@
     Optional installs are prompted for interactively. For non-interactive
     setups, preset any of these (y/yes or n/no):
       $env:INSTALL_HERDR, $env:INSTALL_GH, $env:INSTALL_AGENT_BROWSER,
-      $env:INSTALL_AGENTMAIL, $env:INSTALL_COMMAND_CODE, $env:INSTALL_PI,
+      $env:INSTALL_COMMAND_CODE, $env:INSTALL_PI,
       $env:INSTALL_PI_EXTENSIONS, $env:INSTALL_9ROUTER, $env:INSTALL_GRAPHIFY,
       $env:INSTALL_SKILLS
     Defaults (yes) apply when a variable is unset, including on a piped stdin.
@@ -68,7 +70,6 @@ $Skills = @(
     @{ Source = 'https://github.com/vercel-labs/agent-browser';     Skill = 'agent-browser' }
     @{ Source = 'shadcn/ui';                                        Skill = 'shadcn' }
     @{ Source = 'supabase/agent-skills';                            Skill = 'supabase' }
-    @{ Source = 'https://github.com/agentmail-to/agentmail-skills'; Skill = 'agentmail-cli' }
 )
 
 # --- Helpers --------------------------------------------------------------
@@ -163,6 +164,47 @@ function Write-Skipped {
     Write-Host "    Skipping $Message" -ForegroundColor Yellow
 }
 
+function Add-ToSessionPath {
+    param([string]$Directory)
+    if (-not $Directory) { return }
+    if (($env:PATH -split ';') -notcontains $Directory) {
+        $env:PATH = "$Directory;$env:PATH"
+    }
+}
+
+# Graphify: pipx (via pip) -> graphifyy (via pipx) -> register skill.
+# All three steps run without confirmation prompts.
+function Install-Graphify {
+    $pythonLauncher = $null
+    foreach ($candidate in @('py', 'python', 'python3')) {
+        if (-not (Get-Command $candidate -ErrorAction SilentlyContinue)) { continue }
+        & $candidate -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" 2>$null
+        if ($LASTEXITCODE -ne 0) { continue }
+        & $candidate -m pip --version 2>$null | Out-Null
+        if ($LASTEXITCODE -ne 0) { continue }
+        $pythonLauncher = $candidate
+        break
+    }
+    if (-not $pythonLauncher) {
+        throw "Python 3.11+ with pip was not found on PATH. Graphify needs it to install pipx. Install Python from https://www.python.org/downloads/ (tick 'Add python.exe to PATH'), then re-run."
+    }
+    Invoke-CLI "$pythonLauncher -m pip install --user --upgrade pipx" {
+        & $pythonLauncher -m pip install --user --upgrade pipx
+        if ($LASTEXITCODE -ne 0) { throw "pip install pipx failed (exit $LASTEXITCODE)" }
+    }
+    $pipxScriptsDir = & $pythonLauncher -c "import sysconfig; print(sysconfig.get_path('scripts'))"
+    if ($pipxScriptsDir) { Add-ToSessionPath $pipxScriptsDir.Trim() }
+    if (-not (Get-Command pipx -ErrorAction SilentlyContinue)) {
+        throw "pipx was installed but is not callable. Open a new terminal and re-run, or check that $pipxScriptsDir is on PATH."
+    }
+    Invoke-CLI 'pipx ensurepath' { pipx ensurepath }
+    Invoke-CLI 'pipx install graphifyy' { pipx install graphifyy }
+    Add-ToSessionPath (Join-Path $HOME '.local\bin')
+    Update-SessionPath
+    Assert-Command -Name 'graphify' -WingetId 'pipx install graphifyy'
+    Invoke-CLI 'graphify install --platform agents' { graphify install --platform agents }
+}
+
 # --- Prerequisites --------------------------------------------------------
 
 Write-Step 'Checking prerequisites'
@@ -229,20 +271,7 @@ else {
     Write-Skipped 'Agent Browser'
 }
 
-# --- 4. Agentmail ---------------------------------------------------------
-
-Write-Step 'Agentmail'
-$InstallAgentmail = Ask-YesNo -VariableName 'INSTALL_AGENTMAIL' -Prompt 'Install the Agentmail CLI?' -Default 'y'
-if ($InstallAgentmail -eq 'y') {
-    Invoke-CLI 'powershell -ExecutionPolicy Bypass -c "irm https://github.com/agentmail-to/agentmail-cli/releases/latest/download/agentmail-cli-installer.ps1 | iex"' {
-        powershell -ExecutionPolicy Bypass -c "irm https://github.com/agentmail-to/agentmail-cli/releases/latest/download/agentmail-cli-installer.ps1 | iex"
-    }
-}
-else {
-    Write-Skipped 'Agentmail'
-}
-
-# --- 5. Command Code ------------------------------------------------------
+# --- 4. Command Code ------------------------------------------------------
 
 Write-Step 'Command Code'
 $InstallCommandCode = Ask-YesNo -VariableName 'INSTALL_COMMAND_CODE' -Prompt 'Install Command Code?' -Default 'y'
@@ -271,7 +300,7 @@ else {
     Write-Skipped 'Command Code'
 }
 
-# --- 6. Pi ----------------------------------------------------------------
+# --- 5. Pi ----------------------------------------------------------------
 
 Write-Step 'Pi'
 $InstallPi = Ask-YesNo -VariableName 'INSTALL_PI' -Prompt 'Install the Pi coding agent?' -Default 'y'
@@ -299,7 +328,7 @@ else {
     Write-Skipped 'Pi'
 }
 
-# --- 7. Pi extensions -----------------------------------------------------
+# --- 6. Pi extensions -----------------------------------------------------
 
 Write-Step 'Pi extensions'
 $InstallPiExtensions = $null
@@ -319,8 +348,7 @@ else {
     Write-Skipped 'Pi extensions (Pi not installed)'
 }
 
-<<<<<<< HEAD
-# --- 8. 9Router (local AI gateway for Pi) ----------------------------------
+# --- 7. 9Router (local AI gateway for Pi) ----------------------------------
 
 Write-Step '9Router'
 $Install9Router = Ask-YesNo -VariableName 'INSTALL_9ROUTER' -Prompt 'Install 9Router (local AI gateway for Pi)?' -Default 'y'
@@ -334,7 +362,7 @@ else {
     Write-Skipped '9Router'
 }
 
-# --- 9. Graphify ----------------------------------------------------------
+# --- 8. Graphify ----------------------------------------------------------
 
 Write-Step 'Graphify'
 $InstallGraphify = Ask-YesNo -VariableName 'INSTALL_GRAPHIFY' -Prompt 'Install Graphify (interactive code graph)?' -Default 'y'
@@ -345,10 +373,7 @@ else {
     Write-Skipped 'Graphify'
 }
 
-# --- 10. Agent skills (single bundle) -------------------------------------
-=======
-# --- 8. Agent skills (single bundle) --------------------------------------
->>>>>>> parent of 96f6a64 (Merge pull request #9 from engineeringmadness/feature/graphify-component)
+# --- 9. Agent skills (single bundle) --------------------------------------
 
 Write-Step 'Agent skills'
 $InstallSkills = Ask-YesNo -VariableName 'INSTALL_SKILLS' -Prompt 'Install the global agent skills bundle?' -Default 'y'
