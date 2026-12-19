@@ -14,14 +14,13 @@ A great extensible feature packed harness that comes with its own generous 1 dol
 
 A minimalist harness that yields control to its user, highly extensible and fast.
 
-Pi ships with a curated extensions bundle: `pi-web-access`, `pi-cwd-guard`, `@luxass/pi-whimsical`, `pi-plan`, `@tintinweb/pi-tasks`, `pi-tps-status`, `pi-ask-user-question`, `pi-subagents`, `pi-goal-x`. Its AI traffic routes through **9Router**, a local AI gateway installed globally (`npm install -g 9router`).
+Pi ships with a curated extensions bundle: `pi-web-access`, `pi-cwd-guard`, `@luxass/pi-whimsical`, `pi-plan`, `@tintinweb/pi-tasks`, `pi-tps-status`, `pi-ask-user-question`, `pi-subagents`, `pi-goal-x`, `pi-deepseek-cache`, `pi-meta-oauth`.
 
 ### Tooling
 
 - **GitHub CLI** - Repo operations, PRs, Issue management. Stacked PR support reduces cognitive load on human code reviewer.
 - **Agent-browser** - Test UI changes E2E using a headless chrome browser. Much more token efficient compared to Playwright / Selenium.
 - **Graphify** - Builds an interactive knowledge graph of the codebase (code, docs, PDFs) that agents query instead of grepping, installed via pipx.
-- **9Router** - Local AI gateway for Pi (`npm install -g 9router`), a component in both setup scripts.
 
 ### Agent Skills
 
