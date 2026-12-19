@@ -5,8 +5,8 @@
 #
 # Installs, as individually chosen components: Herdr Desktop, GitHub CLI
 # (plus the gh-stack extension), Agent Browser (headless Chrome),
-# Command Code, Pi, the curated Pi extensions, 9Router
-# (local AI gateway for Pi), Graphify (interactive code graph), and the
+# Command Code, Pi, the curated Pi extensions,
+# Graphify (interactive code graph), and the
 # global agent skills (installed as a single bundle).
 #
 # Each component is prompted for in turn; confirming installs it
@@ -24,7 +24,7 @@
 # setups, preset any of these (y/yes or n/no):
 #   INSTALL_HERDR=1|0  INSTALL_GH=1|0  INSTALL_AGENT_BROWSER=1|0
 #   INSTALL_COMMAND_CODE=1|0  INSTALL_PI=1|0
-#   INSTALL_PI_EXTENSIONS=1|0  INSTALL_9ROUTER=1|0  INSTALL_GRAPHIFY=1|0
+#   INSTALL_PI_EXTENSIONS=1|0  INSTALL_GRAPHIFY=1|0
 #   INSTALL_SKILLS=1|0
 # Defaults (yes) apply when a variable is unset, including on a piped stdin.
 #
@@ -54,6 +54,8 @@ PI_EXTENSIONS=(
     'npm:@tintinweb/pi-tasks'
     'npm:pi-tps-status'
     'npm:pi-ask-user-question'
+    'npm:pi-deepseek-cache'
+    'npm:pi-meta-oauth'
 )
 
 SKILL_SOURCES=(
@@ -347,7 +349,6 @@ INSTALL_AGENT_BROWSER=''
 INSTALL_COMMAND_CODE=''
 INSTALL_PI=''
 INSTALL_PI_EXTENSIONS=''
-INSTALL_9ROUTER=''
 INSTALL_GRAPHIFY=''
 INSTALL_SKILLS=''
 
@@ -434,19 +435,7 @@ else
     skipped 'Pi extensions (Pi not installed)'
 fi
 
-# --- 7. 9Router (local AI gateway for Pi) ----------------------------------
-
-step '9Router'
-ask_yes_no INSTALL_9ROUTER 'Install 9Router (local AI gateway for Pi)?' y
-if [ "$INSTALL_9ROUTER" = 'y' ]; then
-    run 'npm install -g 9router' \
-        npm install -g --no-audit --no-fund 9router
-    add_npm_global_to_path
-else
-    skipped '9Router'
-fi
-
-# --- 8. Graphify ----------------------------------------------------------
+# --- 7. Graphify ----------------------------------------------------------
 
 step 'Graphify'
 ask_yes_no INSTALL_GRAPHIFY 'Install Graphify (interactive code graph)?' y
@@ -456,7 +445,7 @@ else
     skipped 'Graphify'
 fi
 
-# --- 9. Agent skills (single bundle) --------------------------------------
+# --- 8. Agent skills (single bundle) --------------------------------------
 
 step 'Agent skills'
 ask_yes_no INSTALL_SKILLS 'Install the global agent skills bundle?' y
